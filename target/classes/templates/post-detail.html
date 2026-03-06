@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>动态详情 - 云养互动</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; background-color: #f5f7fb; }
+        .navbar { backdrop-filter: blur(10px); background: rgba(255,255,255,0.95); box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+        .page-hero {
+            position: relative; color: #fff; border-radius: 24px; overflow: hidden;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 50%, #1e40af 100%);
+            min-height: 140px; display: flex; align-items: center;
+        }
+        .page-hero-overlay { position: absolute; inset: 0; background: rgba(15,23,42,0.5); }
+        .page-hero-content { position: relative; padding: 28px 40px; }
+        .page-hero-title { font-size: 24px; font-weight: 800; }
+        .page-hero-sub { font-size: 13px; margin-top: 4px; opacity: 0.9; }
+
+        .feed-card {
+            background: #fff; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); padding: 24px; margin-bottom: 20px;
+        }
+        .feed-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+        .feed-avatar {
+            width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; flex-shrink: 0;
+        }
+        .feed-user { font-weight: 600; color: #1e293b; font-size: 1.05rem; }
+        .feed-time { color: #94a3b8; font-size: 13px; }
+        .feed-content { color: #334155; line-height: 1.6; white-space: pre-wrap; word-break: break-word; margin-bottom: 14px; }
+        .feed-img-wrap { margin-top: 14px; margin-bottom: 14px; border-radius: 12px; overflow: hidden; max-width: 100%; }
+        .feed-img-wrap img { max-width: 100%; max-height: 480px; object-fit: cover; display: block; }
+        .feed-actions { display: flex; align-items: center; gap: 24px; padding-top: 14px; border-top: 1px solid #f1f5f9; }
+        .feed-action { display: inline-flex; align-items: center; gap: 6px; color: #64748b; font-size: 14px; cursor: pointer; border: none; background: none; padding: 0; text-decoration: none; }
+        .feed-action:hover { color: #1d4ed8; }
+        .feed-action.liked { color: #dc2626; }
+        .feed-action.liked:hover { color: #b91c1c; }
+
+        .comment-section { background: #fff; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); padding: 24px; }
+        .comment-section h6 { font-weight: 700; margin-bottom: 16px; color: #1e293b; }
+        .comment-form textarea { border-radius: 12px; resize: none; min-height: 80px; margin-bottom: 10px; }
+        .comment-form .btn-submit { border-radius: 999px; padding: 8px 20px; font-weight: 600; }
+        .comment-item { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid #f1f5f9; }
+        .comment-item:last-child { border-bottom: none; }
+        .comment-avatar {
+            width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #94a3b8, #64748b);
+            color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0;
+        }
+        .comment-body { flex: 1; min-width: 0; }
+        .comment-user { font-weight: 600; color: #1e293b; font-size: 14px; }
+        .comment-time { color: #94a3b8; font-size: 12px; margin-left: 8px; }
+        .comment-content { color: #475569; font-size: 14px; line-height: 1.5; margin-top: 4px; white-space: pre-wrap; word-break: break-word; }
+
+        .toast-holder { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 9999; }
+        footer { font-size: 13px; color: #64748b; }
+        .nav-user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+        .nav-user-wrap { display: flex; align-items: center; gap: 10px; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/" style="color:#1d4ed8;"><span class="me-1">🐾</span>校园流浪猫云养护</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav ms-3 me-auto">
+                <li class="nav-item"><a class="nav-link" href="/">首页</a></li>
+                <li class="nav-item"><a class="nav-link" href="/cats">猫咪档案</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/posts">云养互动</a></li>
+                <li class="nav-item"><a class="nav-link" href="/adoptions">领养中心</a></li>
+                <li class="nav-item"><a class="nav-link" href="/notices">公告信息</a></li>
+                <li class="nav-item"><a class="nav-link" href="/profile">个人中心</a></li>
+            </ul>
+            <div class="d-flex align-items-center">
+                <th:block th:if="${currentUser != null}">
+                    <div class="nav-user-wrap">
+                        <span class="nav-user-avatar" th:text="${#strings.substring(currentUser.username, 0, 1)}">用</span>
+                        <span class="d-none d-md-inline text-muted small" th:text="${currentUser.username}">用户名</span>
+                        <a href="/logout" class="btn btn-outline-secondary btn-sm ms-2">退出登录</a>
+                    </div>
+                </th:block>
+                <th:block th:if="${currentUser == null}">
+                    <a href="/login" class="btn btn-outline-primary btn-sm me-2">登录</a>
+                    <a href="/register" class="btn btn-primary btn-sm">注册</a>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container" style="padding-top: 90px; padding-bottom: 40px;">
+    <div class="mb-3">
+        <a th:href="@{/posts}" class="text-decoration-none text-secondary small">← 返回云养互动</a>
+    </div>
+
+    <section class="page-hero mb-4">
+        <div class="page-hero-overlay"></div>
+        <div class="page-hero-content">
+            <p class="mb-1 page-hero-sub">POST DETAIL</p>
+            <h1 class="page-hero-title">动态详情</h1>
+        </div>
+    </section>
+
+    <div id="toastHolder" class="toast-holder"></div>
+    <div th:if="${message}" id="successMessage" th:utext="${message}" style="display:none;"></div>
+    <div th:if="${error}" id="errorMessage" th:utext="${error}" style="display:none;"></div>
+
+    <th:block th:with="p=${postWithStats.post}, stat=${postWithStats}">
+        <div class="feed-card">
+            <div class="feed-header">
+                <span class="feed-avatar" th:text="${#strings.substring(p.user.username, 0, 1)}">用</span>
+                <div class="d-flex flex-column">
+                    <span class="feed-user" th:text="${p.user.username}">用户名</span>
+                    <span class="feed-time" th:text="${#temporals.format(p.createdAt, 'yyyy-MM-dd HH:mm')}">时间</span>
+                </div>
+            </div>
+            <div class="feed-content" th:text="${p.content}">内容</div>
+            <div class="feed-img-wrap" th:if="${p.imageUrl != null and !p.imageUrl.isEmpty()}">
+                <img th:src="${p.imageUrl}" alt="配图" onerror="this.style.display='none'">
+            </div>
+            <div class="feed-actions">
+                <th:block th:if="${currentUser != null}">
+                    <form th:action="@{/posts/{id}/like(id=${p.id})}" method="post" class="d-inline">
+                        <input type="hidden" name="redirectTo" th:value="|/posts/${p.id}|">
+                        <button type="submit" class="feed-action" th:classappend="${stat.likedByCurrentUser} ? 'liked'" th:attr="aria-pressed=${stat.likedByCurrentUser}">
+                            <span th:text="${stat.likedByCurrentUser} ? '❤️' : '🤍'">🤍</span>
+                            <span th:text="${stat.likeCount}">0</span> 赞
+                        </button>
+                    </form>
+                </th:block>
+                <th:block th:if="${currentUser == null}">
+                    <button type="button" class="feed-action btn-need-login" th:attr="data-login-from=${'/posts/' + p.id}">
+                        <span>🤍</span> <span th:text="${stat.likeCount}">0</span> 赞
+                    </button>
+                </th:block>
+                <span class="feed-action"><span>💬</span> <span th:text="${stat.commentCount}">0</span> 评论</span>
+            </div>
+        </div>
+
+        <div class="comment-section">
+            <h6>评论 <span th:text="${stat.commentCount}">0</span></h6>
+            <th:block th:if="${currentUser != null}">
+                <form th:action="@{/posts/{id}/comment(id=${p.id})}" method="post" class="comment-form">
+                    <textarea name="content" class="form-control" placeholder="写下你的评论…" maxlength="500" required></textarea>
+                    <button type="submit" class="btn btn-primary btn-submit">发表评论</button>
+                </form>
+            </th:block>
+            <th:block th:if="${currentUser == null}">
+                <p class="text-muted small mb-3">登录后即可评论 — <button type="button" class="btn btn-link btn-sm p-0 align-baseline btn-need-login" th:attr="data-login-from=${'/posts/' + p.id}">请先登录</button></p>
+            </th:block>
+            <hr class="my-4">
+            <div class="comment-list">
+                <div th:each="c : ${comments}" class="comment-item">
+                    <span class="comment-avatar" th:text="${#strings.substring(c.user.username, 0, 1)}">用</span>
+                    <div class="comment-body">
+                        <span class="comment-user" th:text="${c.user.username}">用户</span>
+                        <span class="comment-time" th:text="${#temporals.format(c.createdAt, 'yyyy-MM-dd HH:mm')}">时间</span>
+                        <div class="comment-content" th:text="${c.content}">评论内容</div>
+                    </div>
+                </div>
+                <p class="text-muted small py-3 mb-0" th:if="${#lists.isEmpty(comments)}">暂无评论，快来抢沙发～</p>
+            </div>
+        </div>
+    </th:block>
+</main>
+
+<footer class="py-3 border-top bg-white">
+    <div class="container d-flex justify-content-between">
+        <span>© 2026 校园流浪猫云养护平台</span>
+        <span class="d-none d-md-inline">毕业设计示例项目</span>
+    </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function(){
+    var toastHolder = document.getElementById('toastHolder');
+    var successMsg = document.getElementById('successMessage');
+    var errorMsg = document.getElementById('errorMessage');
+    function showToast(text, isError) {
+        if (!toastHolder || !text) return;
+        var el = document.createElement('div');
+        el.className = 'alert ' + (isError ? 'alert-danger' : 'alert-success') + ' shadow-sm';
+        el.textContent = text;
+        toastHolder.appendChild(el);
+        setTimeout(function(){ el.remove(); }, 3000);
+    }
+    if (successMsg && successMsg.textContent) showToast(successMsg.textContent.trim(), false);
+    if (errorMsg && errorMsg.textContent) showToast(errorMsg.textContent.trim(), true);
+    document.querySelectorAll('.btn-need-login').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            var from = this.getAttribute('data-login-from') || '/posts';
+            showToast('请先登录', true);
+            setTimeout(function(){ window.location.href = '/login?from=' + encodeURIComponent(from); }, 1500);
+        });
+    });
+})();
+</script>
+</body>
+</html>

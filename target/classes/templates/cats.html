@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>猫咪档案 - 校园流浪猫云养护平台</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; background-color: #f5f7fb; }
+        .navbar { backdrop-filter: blur(10px); background: rgba(255,255,255,0.95); box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+        .page-hero {
+            position: relative; color: #fff; border-radius: 24px; overflow: hidden;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 50%, #1e40af 100%);
+            background-size: cover; background-position: center; min-height: 220px;
+            display: flex; align-items: center;
+        }
+        .page-hero-overlay { position: absolute; inset: 0; background: rgba(15,23,42,0.5); }
+        .page-hero-content { position: relative; padding: 40px 48px; }
+        .page-hero-title { font-size: 32px; font-weight: 800; }
+        .page-hero-sub { font-size: 14px; margin-top: 6px; opacity: 0.9; }
+
+        .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+        .filter-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid #dee2e6; border-radius: 12px; background: #fff; cursor: pointer; font-size: 14px; }
+        .filter-toggle:hover { background: #f8f9fa; }
+        .filter-panel { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); display: none; }
+        .filter-panel.show { display: block; }
+        .filter-panel .form-label { font-size: 13px; color: #64748b; }
+        .filter-panel .location-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .filter-panel .location-item { display: inline-flex; align-items: center; }
+        .filter-panel .location-item input { margin-right: 6px; }
+
+        .category-row { margin-bottom: 32px; }
+        .category-row .category-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; color: #1e293b; }
+        .row-nav { display: flex; align-items: stretch; gap: 8px; }
+        .row-nav .btn-nav { width: 40px; flex-shrink: 0; border-radius: 12px; border: 1px solid #e2e8f0; background: #fff; font-size: 18px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .row-nav .btn-nav:hover { background: #f1f5f9; }
+        .row-nav .scroll-wrapper { flex: 1; overflow: hidden; }
+        .row-nav .cards-scroll { display: flex; gap: 16px; overflow-x: auto; scroll-behavior: smooth; padding: 4px 0; }
+        .row-nav .cards-scroll::-webkit-scrollbar { height: 6px; }
+        .row-nav .cards-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+        .archive-card {
+            flex: 0 0 220px; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 24px rgba(15,23,42,0.08);
+            border: none; background: #fff; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer;
+        }
+        .archive-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(15,23,42,0.12); }
+        .archive-card img { height: 180px; object-fit: cover; border-radius: 16px 16px 0 0; width: 100%; }
+        .archive-card .card-body { padding: 14px; }
+        .archive-card .card-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+        .archive-card .card-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
+        .gender-icon { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+        .gender-icon.male { background: #93c5fd; color: #1e40af; }
+        .gender-icon.female { background: #f9a8d4; color: #9d174d; }
+        .archive-card .badge { border-radius: 999px; font-size: 11px; }
+        .archive-card .link-detail { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; color: #1d4ed8; font-weight: 600; text-decoration: none; font-size: 0.85rem; }
+        .archive-card .link-detail:hover { color: #1e40af; }
+        .archive-card .link-detail .arrow { width: 22px; height: 22px; border-radius: 50%; background: #1d4ed8; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+
+        .modal-detail .modal-detail-img { width: 100%; max-height: 280px; object-fit: cover; border-radius: 12px; }
+        .modal-detail .detail-row { display: flex; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+        .modal-detail .detail-label { flex: 0 0 100px; color: #64748b; font-size: 13px; }
+        .modal-detail .detail-value { flex: 1; font-weight: 500; }
+        footer { font-size: 13px; color: #64748b; }
+        .nav-user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+        .nav-user-wrap { display: flex; align-items: center; gap: 10px; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/" style="color:#1d4ed8;"><span class="me-1">🐾</span>校园流浪猫云养护</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav ms-3 me-auto">
+                <li class="nav-item"><a class="nav-link" href="/">首页</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/cats">猫咪档案</a></li>
+                <li class="nav-item"><a class="nav-link" href="/posts">云养互动</a></li>
+                <li class="nav-item"><a class="nav-link" href="/adoptions">领养中心</a></li>
+                <li class="nav-item"><a class="nav-link" href="/notices">公告信息</a></li>
+                <li class="nav-item"><a class="nav-link" href="/profile">个人中心</a></li>
+            </ul>
+            <div class="d-flex align-items-center">
+                <th:block th:if="${currentUser != null}">
+                    <div class="nav-user-wrap">
+                        <span class="nav-user-avatar" th:text="${#strings.substring(currentUser.username, 0, 1)}">用</span>
+                        <span class="d-none d-md-inline text-muted small" th:text="${currentUser.username}">用户名</span>
+                        <a href="/logout" class="btn btn-outline-secondary btn-sm ms-2">退出登录</a>
+                    </div>
+                </th:block>
+                <th:block th:if="${currentUser == null}">
+                    <a href="/login" class="btn btn-outline-primary btn-sm me-2">登录</a>
+                    <a href="/register" class="btn btn-primary btn-sm">注册</a>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container" style="padding-top: 90px; padding-bottom: 40px;">
+    <section class="page-hero mb-4" style="background-image: url(/images/home-hero.jpg);">
+        <div class="page-hero-overlay"></div>
+        <div class="page-hero-content">
+            <p class="mb-1 page-hero-sub">CAT ARCHIVE</p>
+            <h1 class="page-hero-title">猫咪档案</h1>
+            <p class="page-hero-sub mb-0">认识校园里每一只可爱的伙伴</p>
+        </div>
+    </section>
+
+    <div class="top-bar">
+        <div>
+            <h5 class="mb-0">按毛色分类展示</h5>
+            <small class="text-muted">左右滑动可查看同类别更多猫咪</small>
+        </div>
+        <div>
+            <div class="filter-toggle" id="filterToggle" aria-expanded="false">
+                <span>🔽 按地点筛选</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-panel" id="filterPanel">
+        <label class="form-label">按出没地点筛选（可多选）</label>
+        <div class="location-list" id="locationList">
+            <th:block th:each="loc : ${locations}">
+                <label class="location-item"><input type="checkbox" class="location-check" th:value="${loc}" th:data-location="${loc}"><span th:text="${loc}">地点</span></label>
+            </th:block>
+        </div>
+        <div class="mt-2" th:if="${#lists.isEmpty(locations)}">
+            <small class="text-muted">暂无地点数据，添加猫咪档案后自动生成</small>
+        </div>
+    </div>
+
+    <th:block th:each="group, iterStat : ${categories}">
+        <div class="category-row" th:data-category-name="${group.name}">
+            <h5 class="category-title" th:text="${group.displayName}">分类</h5>
+            <div class="row-nav">
+                <button type="button" class="btn-nav prev" aria-label="向左">←</button>
+                <div class="scroll-wrapper">
+                    <div class="cards-scroll" th:id="'scroll-' + ${iterStat.index}">
+                        <div class="card archive-card h-100 cat-card"
+                             th:each="cat : ${group.cats}"
+                             th:data-id="${cat.id}"
+                             th:data-name="${cat.name}"
+                             th:data-gender="${cat.gender}"
+                             th:data-age="${cat.age != null ? cat.age : ''}"
+                             th:data-coat-color="${cat.coatColor != null ? cat.coatColor : ''}"
+                             th:data-personality="${cat.personality != null ? cat.personality : ''}"
+                             th:data-location="${cat.location != null ? cat.location : ''}"
+                             th:data-health="${cat.healthStatus != null ? cat.healthStatus : ''}"
+                             th:data-neutered="${cat.neutered != null ? cat.neutered : ''}"
+                             th:data-adoption-status="${cat.adoptionStatus != null ? cat.adoptionStatus : '待领养'}"
+                             th:data-adoption-time="${cat.adoptionTime != null ? #temporals.format(cat.adoptionTime, 'yyyy-MM-dd') : ''}"
+                             th:data-cover-url="${cat.coverImageUrl != null ? cat.coverImageUrl : '/images/cat-placeholder.jpg'}"
+                             th:data-location-filter="${cat.location}">
+                            <img th:src="${cat.coverImageUrl != null and !cat.coverImageUrl.isEmpty()} ? ${cat.coverImageUrl} : @{/images/cat-placeholder.jpg}"
+                                 alt="猫咪" onerror="this.src='/images/cat-placeholder.jpg';">
+                            <div class="card-body">
+                                <div class="card-title-row">
+                                    <h6 class="card-title" th:text="${cat.name}">小橘</h6>
+                                    <span class="gender-icon female" th:if="${cat.gender == '母'}">母</span>
+                                    <span class="gender-icon male" th:if="${cat.gender == '公'}">公</span>
+                                </div>
+                                <span class="badge bg-success me-2" th:text="${cat.status != null ? cat.status : '健康'}">健康</span>
+                                <span class="text-muted small d-block" th:text="${cat.location != null ? '出没地点：' + cat.location : ''}">出没地点：图书馆</span>
+                                <a href="javascript:;" class="link-detail btn-detail">查看详情 <span class="arrow">→</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn-nav next" aria-label="向右">→</button>
+            </div>
+        </div>
+    </th:block>
+
+    <div class="text-center py-5 text-muted" th:if="${#lists.isEmpty(categories)}">
+        <p class="mb-1">暂无猫咪档案</p>
+        <small>管理员在后台添加猫咪信息并设置展示分类后，将在此按品种分排展示。</small>
+    </div>
+</main>
+
+<!-- 猫咪详情弹窗 -->
+<div class="modal fade" id="catDetailModal" tabindex="-1" aria-labelledby="catDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="catDetailModalLabel">猫咪档案详情</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body modal-detail">
+                <img id="detailImg" class="modal-detail-img mb-3" src="/images/cat-placeholder.jpg" alt="">
+                <div id="detailName" class="h5 mb-3"></div>
+                <div class="detail-row"><span class="detail-label">性别</span><span class="detail-value" id="detailGender">-</span></div>
+                <div class="detail-row"><span class="detail-label">年龄</span><span class="detail-value" id="detailAge">-</span></div>
+                <div class="detail-row"><span class="detail-label">毛色</span><span class="detail-value" id="detailCoatColor">-</span></div>
+                <div class="detail-row"><span class="detail-label">性格</span><span class="detail-value" id="detailPersonality">-</span></div>
+                <div class="detail-row"><span class="detail-label">出没地点</span><span class="detail-value" id="detailLocation">-</span></div>
+                <div class="detail-row"><span class="detail-label">健康状况</span><span class="detail-value" id="detailHealth">-</span></div>
+                <div class="detail-row"><span class="detail-label">绝育情况</span><span class="detail-value" id="detailNeutered">-</span></div>
+                <div class="detail-row"><span class="detail-label">领养状态</span><span class="detail-value" id="detailAdoptionStatus">-</span></div>
+                <div class="detail-row detail-row-adoption-time" style="display:none;"><span class="detail-label">领养时间</span><span class="detail-value" id="detailAdoptionTime">-</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="py-3 border-top bg-white">
+    <div class="container d-flex justify-content-between">
+        <span>© 2026 校园流浪猫云养护平台</span>
+        <span class="d-none d-md-inline">毕业设计示例项目</span>
+    </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function(){
+    var modal = new bootstrap.Modal(document.getElementById('catDetailModal'));
+    var detailImg = document.getElementById('detailImg');
+    var detailName = document.getElementById('detailName');
+    function showDetail(card) {
+        var d = card.dataset;
+        detailImg.src = d.coverUrl || '/images/cat-placeholder.jpg';
+        detailName.textContent = d.name || '-';
+        document.getElementById('detailGender').textContent = d.gender || '-';
+        document.getElementById('detailAge').textContent = d.age || '-';
+        document.getElementById('detailCoatColor').textContent = d.coatColor || '-';
+        document.getElementById('detailPersonality').textContent = d.personality || '-';
+        document.getElementById('detailLocation').textContent = d.location || '-';
+        document.getElementById('detailHealth').textContent = d.health || '-';
+        document.getElementById('detailNeutered').textContent = d.neutered || '-';
+        document.getElementById('detailAdoptionStatus').textContent = d.adoptionStatus || '待领养';
+        var adoptionTimeRow = document.querySelector('.detail-row-adoption-time');
+        var adoptionTimeVal = document.getElementById('detailAdoptionTime');
+        if (d.adoptionStatus === '已领养' && d.adoptionTime) {
+            adoptionTimeRow.style.display = 'flex';
+            adoptionTimeVal.textContent = d.adoptionTime;
+        } else {
+            adoptionTimeRow.style.display = 'none';
+            adoptionTimeVal.textContent = '-';
+        }
+        modal.show();
+    }
+    document.querySelectorAll('.cat-card').forEach(function(card){
+        card.addEventListener('click', function(e){
+            e.preventDefault();
+            if (!e.target.closest('.btn-nav')) showDetail(card);
+        });
+    });
+
+    document.querySelectorAll('.category-row').forEach(function(row){
+        var scrollEl = row.querySelector('.cards-scroll');
+        var prevBtn = row.querySelector('.btn-nav.prev');
+        var nextBtn = row.querySelector('.btn-nav.next');
+        if (!scrollEl || !prevBtn || !nextBtn) return;
+        prevBtn.addEventListener('click', function(){ scrollEl.scrollBy({ left: -280, behavior: 'smooth' }); });
+        nextBtn.addEventListener('click', function(){ scrollEl.scrollBy({ left: 280, behavior: 'smooth' }); });
+    });
+
+    var filterToggle = document.getElementById('filterToggle');
+    var filterPanel = document.getElementById('filterPanel');
+    if (filterToggle && filterPanel) {
+        filterToggle.addEventListener('click', function(){
+            filterPanel.classList.toggle('show');
+            filterToggle.setAttribute('aria-expanded', filterPanel.classList.contains('show'));
+            filterToggle.querySelector('span').textContent = filterPanel.classList.contains('show') ? '🔼 收起筛选' : '🔽 按地点筛选';
+        });
+    }
+    document.querySelectorAll('.location-check').forEach(function(cb){
+        cb.addEventListener('change', function(){
+            var selected = Array.from(document.querySelectorAll('.location-check:checked')).map(function(c){ return c.value; });
+            document.querySelectorAll('.cat-card').forEach(function(card){
+                var loc = (card.dataset.locationFilter || '').trim();
+                var show = selected.length === 0 || (loc && selected.indexOf(loc) >= 0);
+                card.style.display = show ? '' : 'none';
+            });
+        });
+    });
+})();
+</script>
+</body>
+</html>
