@@ -50,7 +50,8 @@
 
         .toast-holder { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 9999; }
         footer { font-size: 13px; color: #64748b; }
-        .nav-user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+        .nav-user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; overflow: hidden; }
+        .nav-user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .nav-user-wrap { display: flex; align-items: center; gap: 10px; }
     </style>
 </head>
@@ -66,15 +67,18 @@
                 <li class="nav-item"><a class="nav-link active" href="/posts">云养互动</a></li>
                 <li class="nav-item"><a class="nav-link" href="/adoptions">领养中心</a></li>
                 <li class="nav-item"><a class="nav-link" href="/notices">公告信息</a></li>
-                <li class="nav-item"><a class="nav-link" href="/profile">个人中心</a></li>
+                <li class="nav-item" th:if="${currentUser != null and currentUser.admin}"><a class="nav-link" href="/admin">管理后台</a></li>
             </ul>
             <div class="d-flex align-items-center">
                 <th:block th:if="${currentUser != null}">
-                    <div class="nav-user-wrap">
-                        <span class="nav-user-avatar" th:text="${#strings.substring(currentUser.username, 0, 1)}">用</span>
-                        <span class="d-none d-md-inline text-muted small" th:text="${currentUser.username}">用户名</span>
-                        <a href="/logout" class="btn btn-outline-secondary btn-sm ms-2">退出登录</a>
-                    </div>
+                    <a href="/profile" class="text-decoration-none text-reset">
+                        <div class="nav-user-wrap">
+                            <span class="nav-user-avatar" th:if="${currentUser.avatarUrl == null}" th:text="${#strings.substring(currentUser.username, 0, 1)}">用</span>
+                            <img th:if="${currentUser.avatarUrl != null}" th:src="${currentUser.avatarUrl}" alt="头像" class="nav-user-avatar">
+                            <span class="d-none d-md-inline text-muted small" th:text="${currentUser.username}">用户名</span>
+                        </div>
+                    </a>
+                    <a href="/logout" class="btn btn-outline-secondary btn-sm ms-2">退出登录</a>
                 </th:block>
                 <th:block th:if="${currentUser == null}">
                     <a href="/login" class="btn btn-outline-primary btn-sm me-2">登录</a>
@@ -104,7 +108,6 @@
             <form action="/posts/add" method="post" id="publishForm" enctype="multipart/form-data">
                 <textarea name="content" class="form-control mb-2" placeholder="分享你和猫咪的故事…" maxlength="2000"></textarea>
                 <div class="mb-2">
-                    <label class="form-label small text-muted">选填：从电脑选择图片（jpg/png/gif/webp）</label>
                     <input type="file" name="image" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp">
                 </div>
                 <button type="submit" class="btn btn-primary btn-publish">发布</button>

@@ -10,4 +10,6 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     @Query("SELECT p FROM Post p LEFT JOIN FETCH p.user ORDER BY p.createdAt DESC")
     List<Post> findAllWithUserOrderByCreatedAtDesc();
+
+    List<Post> findByUserIdOrderByCreatedAtDesc(Long userId);
 }

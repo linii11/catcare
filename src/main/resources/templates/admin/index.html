@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments/admin-head :: admin-head('后台首页')}"></head>
+<body class="d-flex">
+<aside th:replace="~{admin/fragments/admin-sidebar :: sidebar(${activeMenu})}"></aside>
+<main class="admin-main flex-grow-1">
+    <div class="admin-header">
+        <h4 class="mb-1">后台首页</h4>
+        <p class="text-muted small mb-0">欢迎使用校园流浪猫云养护管理后台，数据为当前库内实时统计。</p>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+                <div class="num" th:text="${catCount}">0</div>
+                <div class="lbl">猫咪档案</div>
+                <a href="/admin/cats" class="small text-decoration-none">管理 →</a>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+                <div class="num" th:text="${userCount}">0</div>
+                <div class="lbl">注册用户</div>
+                <a href="/admin/users" class="small text-decoration-none">查看 →</a>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+                <div class="num" th:text="${postCount}">0</div>
+                <div class="lbl">云养动态</div>
+                <a href="/admin/posts" class="small text-decoration-none">管理 →</a>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+                <div class="num text-warning" th:text="${pendingAdoptionCount}">0</div>
+                <div class="lbl">待审核领养</div>
+                <a href="/admin/adoptions" class="small text-decoration-none">审核 →</a>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+                <div class="num" th:text="${noticeCount}">0</div>
+                <div class="lbl">公告条数</div>
+                <a href="/admin/notices" class="small text-decoration-none">管理 →</a>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+                <div class="num" style="font-size:1.1rem;">概览</div>
+                <div class="lbl">更多指标</div>
+                <a href="/admin/stats" class="small text-decoration-none">数据统计 →</a>
+            </div>
+        </div>
+    </div>
+    <p class="text-muted small mb-3">提示：管理员账号登录后默认进入本页；侧边栏可切换各管理模块。</p>
+
+    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0 fw-bold">系统日志</h6>
+                <span class="text-muted small" th:text="${#temporals.format(logTime, 'yyyy-MM-dd HH:mm:ss')}">2026-03-27 21:00:00</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th style="width: 180px;">时间</th>
+                        <th style="width: 90px;">级别</th>
+                        <th>内容</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="log, stat : ${systemLogs}">
+                        <td th:text="${#temporals.format(logTime.minusMinutes(stat.index * 2), 'yyyy-MM-dd HH:mm:ss')}">2026-03-27 20:58:00</td>
+                        <td>
+                            <span class="badge bg-success" th:if="${stat.index == 0}">INFO</span>
+                            <span class="badge bg-primary" th:if="${stat.index > 0 and stat.index < 3}">STAT</span>
+                            <span class="badge bg-warning text-dark" th:if="${stat.index >= 3}">TRACE</span>
+                        </td>
+                        <td th:text="${log}">系统日志内容</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

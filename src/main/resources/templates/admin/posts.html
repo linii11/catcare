@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments/admin-head :: admin-head('互动社区管理')}"></head>
+<body class="d-flex">
+<aside th:replace="~{admin/fragments/admin-sidebar :: sidebar(${activeMenu})}"></aside>
+<main class="admin-main flex-grow-1">
+    <div id="toastHolder" class="toast-holder"></div>
+    <div th:if="${message}" id="successMessage" th:text="${message}" style="display:none;"></div>
+    <div th:if="${error}" id="errorMessage" th:text="${error}" style="display:none;"></div>
+
+    <div class="admin-header">
+        <h4 class="mb-1">互动社区管理</h4>
+        <p class="text-muted small mb-0">管理用户发布的动态；删除将同时移除该动态下的评论与点赞。</p>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>发布者</th>
+                        <th>内容摘要</th>
+                        <th>赞 / 评</th>
+                        <th>发布时间</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="row : ${posts}">
+                        <td th:text="${row.post.id}">1</td>
+                        <td th:text="${row.post.user != null ? row.post.user.username : '—'}">—</td>
+                        <td th:text="${#strings.abbreviate(row.post.content, 40)}">内容</td>
+                        <td>
+                            <span th:text="${row.likeCount}">0</span> / <span th:text="${row.commentCount}">0</span>
+                        </td>
+                        <td th:text="${#temporals.format(row.post.createdAt, 'yyyy-MM-dd HH:mm')}">—</td>
+                        <td>
+                            <a th:href="@{/posts/{id}(id=${row.post.id})}" target="_blank" class="btn btn-sm btn-outline-secondary">前台查看</a>
+                            <form th:action="@{/admin/posts/{id}/delete(id=${row.post.id})}" method="post" class="d-inline" onsubmit="return confirm('确定删除该动态？');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted small p-3 mb-0" th:if="${#lists.isEmpty(posts)}">暂无动态。</p>
+        </div>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function(){
+    var toastHolder = document.getElementById('toastHolder');
+    var successMsg = document.getElementById('successMessage');
+    var errorMsg = document.getElementById('errorMessage');
+    function showToast(text, isError) {
+        if (!toastHolder || !text) return;
+        var el = document.createElement('div');
+        el.className = 'alert ' + (isError ? 'alert-danger' : 'alert-success') + ' shadow-sm';
+        el.textContent = text;
+        toastHolder.appendChild(el);
+        setTimeout(function(){ el.remove(); }, 3000);
+    }
+    if (successMsg && successMsg.textContent) showToast(successMsg.textContent.trim(), false);
+    if (errorMsg && errorMsg.textContent) showToast(errorMsg.textContent.trim(), true);
+})();
+</script>
+</body>
+</html>

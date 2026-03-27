@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>公告信息 - 校园流浪猫云养护平台</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; background-color: #f5f7fb; }
+        .navbar { backdrop-filter: blur(10px); background: rgba(255,255,255,0.95); box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+        .page-hero {
+            position: relative; color: #fff; border-radius: 24px; overflow: hidden;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 50%, #1e40af 100%);
+            background-size: cover; background-position: center; min-height: 200px;
+            display: flex; align-items: center;
+        }
+        .page-hero-overlay { position: absolute; inset: 0; background: rgba(15,23,42,0.5); }
+        .page-hero-content { position: relative; padding: 36px 40px; }
+        .page-hero-title { font-size: 28px; font-weight: 800; }
+        .page-hero-sub { font-size: 13px; margin-top: 4px; opacity: 0.9; }
+
+        .article-card {
+            background: #fff; border-radius: 18px; box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+            padding: 24px 24px 20px; margin-bottom: 20px;
+        }
+        .article-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; color: #0f172a; }
+        .article-meta { font-size: 12px; color: #94a3b8; margin-bottom: 14px; }
+        .article-content { font-size: 14px; color: #334155; line-height: 1.8; }
+        .article-content h5 { font-size: 16px; font-weight: 700; margin-top: 16px; margin-bottom: 8px; }
+        .article-content p { margin-bottom: 8px; }
+        .article-content ul { padding-left: 18px; margin-bottom: 8px; }
+        .article-content li { margin-bottom: 4px; }
+        .article-img {
+            width: 100%; border-radius: 14px; overflow: hidden; margin: 10px 0 14px;
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+        }
+        .article-img img { width: 100%; display: block; object-fit: cover; }
+        footer { font-size: 13px; color: #64748b; }
+        .nav-user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+        .nav-user-wrap { display: flex; align-items: center; gap: 10px; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/" style="color:#1d4ed8;"><span class="me-1">🐾</span>校园流浪猫云养护</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav ms-3 me-auto">
+                <li class="nav-item"><a class="nav-link" href="/">首页</a></li>
+                <li class="nav-item"><a class="nav-link" href="/cats">猫咪档案</a></li>
+                <li class="nav-item"><a class="nav-link" href="/posts">云养互动</a></li>
+                <li class="nav-item"><a class="nav-link" href="/adoptions">领养中心</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/notices">公告信息</a></li>
+                <li class="nav-item" th:if="${currentUser != null and currentUser.admin}"><a class="nav-link" href="/admin">管理后台</a></li>
+            </ul>
+            <div class="d-flex align-items-center">
+                <th:block th:if="${currentUser != null}">
+                    <a href="/profile" class="text-decoration-none text-reset">
+                        <div class="nav-user-wrap">
+                            <span class="nav-user-avatar" th:if="${currentUser.avatarUrl == null}" th:text="${#strings.substring(currentUser.username, 0, 1)}">用</span>
+                            <img th:if="${currentUser.avatarUrl != null}" th:src="${currentUser.avatarUrl}" alt="头像" class="nav-user-avatar">
+                            <span class="d-none d-md-inline text-muted small" th:text="${currentUser.username}">用户名</span>
+                        </div>
+                    </a>
+                    <a href="/logout" class="btn btn-outline-secondary btn-sm ms-2">退出登录</a>
+                </th:block>
+                <th:block th:if="${currentUser == null}">
+                    <a href="/login" class="btn btn-outline-primary btn-sm me-2">登录</a>
+                    <a href="/register" class="btn btn-primary btn-sm">注册</a>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container" style="padding-top: 90px; padding-bottom: 40px;">
+    <section class="page-hero mb-4" style="background-image: url(/images/home-hero.jpg);">
+        <div class="page-hero-overlay"></div>
+        <div class="page-hero-content">
+            <p class="mb-1 page-hero-sub">NOTICE & SCIENCE</p>
+            <h1 class="page-hero-title">公告信息</h1>
+            <p class="page-hero-sub mb-0">平台通知 · 猫咪科普 · 使用规则</p>
+        </div>
+    </section>
+
+    <!-- 后台公告（与首页公告列表一致：标题 + 发布时间 + 正文，按时间倒序） -->
+    <article class="article-card" th:if="${notices != null && !#lists.isEmpty(notices)}">
+        <div th:each="n, iterStat : ${notices}">
+            <h3 class="article-title mb-1" th:text="${n.title}">公告标题</h3>
+            <div class="article-meta mb-3" th:text="${#temporals.format(n.createdAt, 'yyyy-MM-dd HH:mm')}">发布时间</div>
+            <div class="article-content"><p class="mb-0" style="white-space: pre-wrap; word-break: break-word;" th:text="${n.content}">公告正文</p></div>
+            <hr class="my-4" th:if="${!iterStat.last}">
+        </div>
+    </article>
+    <p class="text-muted small mb-4" th:if="${#lists.isEmpty(notices)}">暂无公告内容。</p>
+
+    <!-- 2. 猫咪喂养与守护科普 -->
+    <article class="article-card">
+        <h2 class="article-title">科普 | 校园流浪猫文明喂养与守护指南</h2>
+        <div class="article-meta">发布单位：校园流浪猫志愿服务队 · 发布时间：2026-03-01</div>
+        <div class="article-img">
+            <!-- 占位图，建议命名：/images/notice-cat-feeding-1.jpg -->
+            <img src="/images/notice-cat-feeding-1.jpg" alt="校园流浪猫喂食示意（占位图）" onerror="this.style.display='none'">
+        </div>
+        <div class="article-content">
+            <h5>1. 关于喂食：人类食物≠猫咪食物</h5>
+            <p>若您在校内偶遇流浪猫，<strong>切记不要随意用人类食物喂猫</strong>。部分食物对猫具有毒性或会严重刺激猫咪肠胃。</p>
+            <p><strong>严禁投喂：</strong></p>
+            <ul>
+                <li>巧克力、葡萄及葡萄干等制品；</li>
+                <li>大葱、洋葱、蒜等葱属类食物；</li>
+                <li>高盐、高油的火腿肠、香肠等加工肉制品；</li>
+                <li>牛奶及多数乳制品（容易引起腹泻）；</li>
+                <li>过酸的水果、重香辛料调味的肉类、乌贼等部分海产。</li>
+            </ul>
+            <p><strong>推荐投喂：</strong></p>
+            <ul>
+                <li>正规品牌的猫粮、猫罐头；</li>
+                <li>专门为猫咪设计的零食；</li>
+                <li>干净的饮用水（比食物更重要）。</li>
+            </ul>
+
+            <h5>2. 关于疾病：尊重生命，不随意抓抱</h5>
+            <p>校园流浪猫可能存在皮肤病、寄生虫、呼吸道等疾病风险。建议：</p>
+            <ul>
+                <li>避免频繁近距离接触眼鼻分泌物，喂食后及时<strong>洗手消毒</strong>；</li>
+                <li>发现明显受伤、行动异常、频繁呕吐或流涎的猫咪，可拍照并联系志愿者备案；</li>
+                <li>不要擅自给猫咪投喂人用药品，如感冒药、止痛药等。</li>
+            </ul>
+
+            <h5>3. 关于领养：深思熟虑再决定</h5>
+            <p>领养是一份对生命长期负责的承诺，而不是一时冲动。通过本平台发起领养申请前，请认真考虑：</p>
+            <ul>
+                <li>是否具备稳定的经济来源，能够负担日常粮食、疫苗、驱虫、意外疾病治疗等费用；</li>
+                <li>家庭成员是否同意，住房是否允许饲养宠物；</li>
+                <li>未来几年内是否存在长期外出、频繁搬家等情况。</li>
+            </ul>
+
+            <h5>4. 关于绝育：控制数量，也是守护</h5>
+            <p>对适龄猫咪进行绝育，有助于控制校园流浪猫数量，降低打架、叫春、意外怀孕等带来的痛苦。请理性看待绝育：</p>
+            <ul>
+                <li>绝育不会改变猫咪对人的亲近程度，但可以减少部分攻击性和应激行为；</li>
+                <li>志愿者会在条件允许时，为校园猫咪寻求公益绝育资源。</li>
+            </ul>
+
+            <h5>5. 关于「撸猫」：尊重边界，温柔靠近</h5>
+            <p>不是每一只猫都喜欢被触摸。与校园猫互动时，请：</p>
+            <ul>
+                <li>先观察猫咪是否主动靠近、蹭手、翻肚皮等，再决定是否轻抚；</li>
+                <li>避免追赶、强行抱起、拉拽尾巴等行为；</li>
+                <li>保持环境安静，不要大声尖叫、嬉闹吓到猫咪。</li>
+            </ul>
+        </div>
+    </article>
+
+    <!-- 3. 网站使用与行为规范 -->
+    <article class="article-card">
+        <h2 class="article-title">规则 | 平台使用说明与文明公约</h2>
+        <div class="article-meta">发布单位：校园流浪猫云养护平台 · 发布时间：2026-03-01</div>
+        <div class="article-img">
+            <!-- 占位图，建议命名：/images/notice-site-rules-1.jpg -->
+            <img src="/images/notice-site-rules-1.jpg" alt="平台规则示意（占位图）" onerror="this.style.display='none'">
+        </div>
+        <div class="article-content">
+            <h5>一、账号与登录</h5>
+            <p>本平台支持普通用户注册登录，部分后台管理功能仅向管理员开放：</p>
+            <ul>
+                <li>普通用户：可浏览猫咪档案、参与云养互动、提交领养申请等；</li>
+                <li>管理员账号：用于审核领养申请、维护猫咪档案和公告内容等。</li>
+            </ul>
+
+            <h5>二、云养互动区发帖规范</h5>
+            <p>在 <strong>云养互动</strong> 中发布内容时，请遵守以下原则：</p>
+            <ul>
+                <li>仅发布与校园猫咪或动物关怀相关的内容，不发布与主题无关的广告、营销信息；</li>
+                <li>禁止任何形式的人身攻击、辱骂、歧视、谣言等不当言论；</li>
+                <li>图片中如涉及他人，请尽量避免暴露正脸，注意个人隐私保护。</li>
+            </ul>
+
+            <h5>三、领养申请流程说明</h5>
+            <p>在 <strong>领养中心</strong> 发起申请后，系统会将申请提交给管理员审核：</p>
+            <ul>
+                <li>请认真填写申请人姓名、联系电话、居住地址及领养理由，确保信息真实有效；</li>
+                <li>管理员会综合考虑猫咪情况和申请人条件，做出「待审核 / 已通过 / 已拒绝」处理；</li>
+                <li>申请结果可在「我的领养申请状态」模块中查看。</li>
+            </ul>
+
+            <h5>四、版权与责任声明</h5>
+            <ul>
+                <li>用户上传的文字、图片等内容，需保证拥有相应使用权或已获得授权；</li>
+                <li>如发现侵权或不当内容，平台有权进行删除、屏蔽等处理。</li>
+            </ul>
+        </div>
+    </article>
+</main>
+
+<footer class="py-3 border-top bg-white">
+    <div class="container d-flex justify-content-between">
+        <span>© 2026 校园流浪猫云养护平台</span>
+        <span class="d-none d-md-inline">毕业设计示例项目</span>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,30 @@
+# Maven / Java build output
+target/
+*.class
+*.log
+
+# Local upload directory (runtime data)
+uploads/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# VSCode / Cursor
+.vscode/
+.cursor/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Env / local config
+.env
+.env.*
+
+# Temporary / backup files
+*.tmp
+*.swp
+*.bak
+

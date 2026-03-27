@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments/admin-head :: admin-head(${formTitle})}"></head>
+<body class="d-flex">
+<aside th:replace="~{admin/fragments/admin-sidebar :: sidebar(${activeMenu})}"></aside>
+<main class="admin-main flex-grow-1">
+    <div class="admin-header">
+        <h4 class="mb-1" th:text="${formTitle}">编辑猫咪</h4>
+        <p class="text-muted small mb-0">带 <span class="text-danger">*</span> 为必填；封面不上传则保留原图。</p>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="border-radius:16px; max-width:720px;">
+        <div class="card-body">
+            <form th:action="@{/admin/cats/save}" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="id" th:value="${cat.id}">
+
+                <div class="mb-3">
+                    <label class="form-label">名称 <span class="text-danger">*</span></label>
+                    <input type="text" name="name" class="form-control" required maxlength="50" th:value="${cat.name}">
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">性别</label>
+                        <select name="gender" class="form-select">
+                            <option value="">请选择</option>
+                            <option value="公" th:selected="${cat.gender == '公'}">公</option>
+                            <option value="母" th:selected="${cat.gender == '母'}">母</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">年龄</label>
+                        <input type="text" name="age" class="form-control" maxlength="20" th:value="${cat.age}" placeholder="如：2岁">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">花色/品种（档案分类用）</label>
+                    <select name="coatColor" class="form-select">
+                        <option value="">请选择</option>
+                        <option value="三花" th:selected="${cat.coatColor == '三花'}">三花</option>
+                        <option value="玳瑁" th:selected="${cat.coatColor == '玳瑁'}">玳瑁</option>
+                        <option value="橘色" th:selected="${cat.coatColor == '橘色'}">橘色</option>
+                        <option value="橘白" th:selected="${cat.coatColor == '橘白'}">橘白</option>
+                        <option value="纯白" th:selected="${cat.coatColor == '纯白'}">纯白</option>
+                        <option value="纯黑" th:selected="${cat.coatColor == '纯黑'}">纯黑</option>
+                        <option value="奶牛" th:selected="${cat.coatColor == '奶牛'}">奶牛</option>
+                        <option value="狸花" th:selected="${cat.coatColor == '狸花'}">狸花</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">性格</label>
+                    <input type="text" name="personality" class="form-control" maxlength="200" th:value="${cat.personality}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">出没位置</label>
+                    <input type="text" name="location" class="form-control" maxlength="50" th:value="${cat.location}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">健康状况</label>
+                    <input type="text" name="healthStatus" class="form-control" maxlength="100" th:value="${cat.healthStatus}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">疫苗接种</label>
+                    <input type="text" name="vaccination" class="form-control" maxlength="200" th:value="${cat.vaccination}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">绝育情况</label>
+                    <input type="text" name="neutered" class="form-control" maxlength="20" th:value="${cat.neutered}" placeholder="如：已绝育 / 未绝育">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">领养状态</label>
+                    <select name="adoptionStatus" class="form-select">
+                        <option value="">请选择</option>
+                        <option value="待领养" th:selected="${cat.adoptionStatus == '待领养'}">待领养</option>
+                        <option value="已领养" th:selected="${cat.adoptionStatus == '已领养'}">已领养</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">领养人信息</label>
+                    <input type="text" name="adopterInfo" class="form-control" maxlength="200" th:value="${cat.adopterInfo}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">领养时间</label>
+                    <input type="datetime-local" name="adoptionTime" class="form-control"
+                           th:value="${cat.adoptionTime != null ? #temporals.format(cat.adoptionTime, 'yyyy-MM-dd''T''HH:mm') : ''}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">领养备注</label>
+                    <textarea name="adoptionNote" class="form-control" rows="2" maxlength="500" th:text="${cat.adoptionNote}"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">状态说明</label>
+                    <input type="text" name="status" class="form-control" maxlength="20" th:value="${cat.status}" placeholder="如：健康、观察中">
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" name="hot" value="true" class="form-check-input" id="hot" th:checked="${cat.hot != null && cat.hot}">
+                    <label class="form-check-label" for="hot">首页「最新猫咪」展示</label>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">封面图片</label>
+                    <input type="file" name="coverImage" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp">
+                    <div class="form-text" th:if="${cat.coverImageUrl != null}">当前：<span th:text="${cat.coverImageUrl}">url</span></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="/admin/cats" class="btn btn-outline-secondary ms-2">返回列表</a>
+            </form>
+        </div>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

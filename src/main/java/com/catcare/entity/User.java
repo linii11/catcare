@@ -11,7 +11,8 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 50)
+    /** 使用 utf8mb4_bin 区分大小写，便于同时存在 admin 与 ADMIN 两个账号 */
+    @Column(nullable = false, unique = true, length = 50, columnDefinition = "VARCHAR(50) COLLATE utf8mb4_bin")
     private String username;
 
     @Column(nullable = false, length = 100)
@@ -25,6 +26,9 @@ public class User {
 
     @Column(length = 80)
     private String email;
+
+    @Column(name = "avatar_url", length = 255)
+    private String avatarUrl;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
@@ -41,6 +45,8 @@ public class User {
     public void setPhone(String phone) { this.phone = phone; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+    public String getAvatarUrl() { return avatarUrl; }
+    public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 

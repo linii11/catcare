@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments/admin-head :: admin-head('猫咪管理')}"></head>
+<body class="d-flex">
+<aside th:replace="~{admin/fragments/admin-sidebar :: sidebar(${activeMenu})}"></aside>
+<main class="admin-main flex-grow-1">
+    <div id="toastHolder" class="toast-holder"></div>
+    <div th:if="${message}" id="successMessage" th:text="${message}" style="display:none;"></div>
+    <div th:if="${error}" id="errorMessage" th:text="${error}" style="display:none;"></div>
+
+    <div class="admin-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h4 class="mb-1">猫咪管理</h4>
+            <p class="text-muted small mb-0">新增、编辑或删除校园猫咪档案，前台「猫咪档案」「领养中心」将同步展示。</p>
+        </div>
+        <a href="/admin/cats/new" class="btn btn-primary">新增猫咪</a>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>封面</th>
+                        <th>名称</th>
+                        <th>性别</th>
+                        <th>位置</th>
+                        <th>领养状态</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${cats}">
+                        <td th:text="${c.id}">1</td>
+                        <td>
+                            <img th:if="${c.coverImageUrl != null}" th:src="${c.coverImageUrl}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px;" onerror="this.style.display='none'">
+                            <span th:if="${c.coverImageUrl == null}" class="text-muted small">—</span>
+                        </td>
+                        <td th:text="${c.name}">名</td>
+                        <td th:text="${c.gender != null ? c.gender : '—'}">—</td>
+                        <td th:text="${c.location != null ? c.location : '—'}">—</td>
+                        <td th:text="${c.adoptionStatus != null ? c.adoptionStatus : '—'}">—</td>
+                        <td>
+                            <a th:href="@{/admin/cats/{id}/edit(id=${c.id})}" class="btn btn-sm btn-outline-primary">编辑</a>
+                            <form th:action="@{/admin/cats/{id}/delete(id=${c.id})}" method="post" class="d-inline" onsubmit="return confirm('确定删除该猫咪？将同时删除关联领养申请记录。');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted small p-3 mb-0" th:if="${#lists.isEmpty(cats)}">暂无猫咪数据，请点击「新增猫咪」。</p>
+        </div>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function(){
+    var toastHolder = document.getElementById('toastHolder');
+    var successMsg = document.getElementById('successMessage');
+    var errorMsg = document.getElementById('errorMessage');
+    function showToast(text, isError) {
+        if (!toastHolder || !text) return;
+        var el = document.createElement('div');
+        el.className = 'alert ' + (isError ? 'alert-danger' : 'alert-success') + ' shadow-sm';
+        el.textContent = text;
+        toastHolder.appendChild(el);
+        setTimeout(function(){ el.remove(); }, 3000);
+    }
+    if (successMsg && successMsg.textContent) showToast(successMsg.textContent.trim(), false);
+    if (errorMsg && errorMsg.textContent) showToast(errorMsg.textContent.trim(), true);
+})();
+</script>
+</body>
+</html>

@@ -48,15 +48,18 @@
                 <li class="nav-item"><a class="nav-link" href="/posts">云养互动</a></li>
                 <li class="nav-item"><a class="nav-link active" href="/adoptions">领养中心</a></li>
                 <li class="nav-item"><a class="nav-link" href="/notices">公告信息</a></li>
-                <li class="nav-item"><a class="nav-link" href="/profile">个人中心</a></li>
+                <li class="nav-item" th:if="${currentUser != null and currentUser.admin}"><a class="nav-link" href="/admin">管理后台</a></li>
             </ul>
             <div class="d-flex align-items-center">
                 <th:block th:if="${currentUser != null}">
-                    <div class="nav-user-wrap">
-                        <span class="nav-user-avatar" th:text="${#strings.substring(currentUser.username, 0, 1)}">用</span>
-                        <span class="d-none d-md-inline text-muted small" th:text="${currentUser.username}">用户名</span>
-                        <a href="/logout" class="btn btn-outline-secondary btn-sm ms-2">退出登录</a>
-                    </div>
+                    <a href="/profile" class="text-decoration-none text-reset">
+                        <div class="nav-user-wrap">
+                            <span class="nav-user-avatar" th:if="${currentUser.avatarUrl == null}" th:text="${#strings.substring(currentUser.username, 0, 1)}">用</span>
+                            <img th:if="${currentUser.avatarUrl != null}" th:src="${currentUser.avatarUrl}" alt="头像" class="nav-user-avatar">
+                            <span class="d-none d-md-inline text-muted small" th:text="${currentUser.username}">用户名</span>
+                        </div>
+                    </a>
+                    <a href="/logout" class="btn btn-outline-secondary btn-sm ms-2">退出登录</a>
                 </th:block>
                 <th:block th:if="${currentUser == null}">
                     <a href="/login" class="btn btn-outline-primary btn-sm me-2">登录</a>
@@ -90,10 +93,11 @@
                 </a>
                 <div class="card-body">
                     <h5 class="card-title" th:text="${cat.name}">猫咪名</h5>
-                    <p class="text-muted mb-1" th:text="${cat.location != null ? '出没：' + cat.location : ''}">出没地点</p>
-                    <p class="text-muted small mb-0" th:text="${cat.coatColor != null ? cat.coatColor : ''}">毛色</p>
+                    <p class="text-muted mb-1" th:text="${(cat.healthStatus != null and !cat.healthStatus.isEmpty()) ? ('健康状况：' + cat.healthStatus) : '健康状况：-'}">健康状况</p>
+                    <p class="text-muted small mb-0" th:text="${cat.location != null ? '出没：' + cat.location : ''}">出没地点</p>
                     <th:block th:if="${currentUser != null and !#sets.contains(appliedCatIds, cat.id)}">
                         <button type="button" class="btn btn-primary w-100 btn-apply btn-open-apply-modal"
+                                data-bs-toggle="modal" data-bs-target="#applyModal"
                                 th:attr="data-cat-id=${cat.id}, data-cat-name=${cat.name}">申请领养</button>
                     </th:block>
                     <th:block th:if="${currentUser != null and #sets.contains(appliedCatIds, cat.id)}">
@@ -111,6 +115,38 @@
         <p class="mb-1">暂无待领养猫咪</p>
         <small>当前没有状态为「待领养」的猫咪，请稍后再看或前往猫咪档案了解其他猫咪。</small>
     </div>
+
+    <!-- 我的领养申请状态（页面示意图） -->
+    <section class="mt-5" th:if="${currentUser != null}">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">我的领养申请状态</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>猫咪名称</th>
+                                <th>申请时间</th>
+                                <th>审核状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="app : ${myApplications}">
+                                <td th:text="${app.cat.name}">-</td>
+                                <td th:text="${#temporals.format(app.createdAt, 'yyyy-MM-dd HH:mm')}">-</td>
+                                <td>
+                                    <span class="badge bg-secondary" th:if="${app.status == '待审核'}">待审核</span>
+                                    <span class="badge bg-success" th:if="${app.status == '已通过'}">已通过</span>
+                                    <span class="badge bg-danger" th:if="${app.status == '已拒绝'}">已拒绝</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-muted small mb-0 mt-2" th:if="${#lists.isEmpty(myApplications)}">暂无领养申请记录</p>
+            </div>
+        </div>
+    </section>
 </main>
 
 <!-- 申请领养弹窗 -->
@@ -130,7 +166,14 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">联系电话 <span class="text-danger">*</span></label>
-                        <input type="text" name="phone" class="form-control" required placeholder="请输入手机号" maxlength="20">
+                        <input type="text"
+                               name="phone"
+                               class="form-control"
+                               required
+                               placeholder="请输入 11 位数字手机号"
+                               maxlength="11"
+                               pattern="^\\d{11}$"
+                               inputmode="tel">
                     </div>
                     <div class="mb-3">
                         <label class="form-label">联系地址 / 居住地</label>
@@ -192,6 +235,21 @@
             var catName = btn.getAttribute('data-cat-name') || '';
             applyForm.action = '/adoptions/apply/' + catId;
             applyCatName.textContent = catName;
+        });
+    }
+
+    // 前端手机号格式校验：提交前简单校验 11 位手机号码
+    if (applyForm) {
+        applyForm.addEventListener('submit', function(e){
+            var phoneInput = applyForm.querySelector('input[name=\"phone\"]');
+            if (!phoneInput) return;
+            var v = phoneInput.value.trim();
+            var reg = /^1[3-9]\\d{9}$/;
+            if (!reg.test(v)) {
+                e.preventDefault();
+                showToast('请输入正确的手机号（11 位数字）', true);
+                phoneInput.focus();
+            }
         });
     }
 })();

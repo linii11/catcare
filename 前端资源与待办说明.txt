@@ -1,0 +1,53 @@
+一、图片命名与存放约定
+
+1. 公告信息页面（notices.html）
+   - /images/notice-cat-feeding-1.jpg
+     用途：公告信息页面第二篇文章「科普 | 校园流浪猫文明喂养与守护指南」中的配图。
+     建议内容：校园流浪猫在安全环境中进食的照片或插画。
+   - /images/notice-site-rules-1.jpg
+     用途：公告信息页面第三篇文章「规则 | 平台使用说明与文明公约」中的配图。
+     建议内容：与网站规则、文明公约相关的插画或简洁图示。
+   - 放置位置（建议）：
+     若项目使用 Spring Boot 默认静态资源目录，可放在：
+       src/main/resources/static/images/
+     访问路径即为：
+       /images/notice-cat-feeding-1.jpg
+       /images/notice-site-rules-1.jpg
+
+2. 猫咪占位图
+   - /images/cat-placeholder.jpg
+     用途：当猫咪未上传封面图时，在猫咪档案、领养中心等页面显示的占位图片。
+     若需要更换，可自行替换该文件内容，保持文件名不变即可。
+
+3. 头像图片
+   - 用户头像由系统通过上传功能自动命名并保存在本地 uploads 目录下（例如 uploads/avatars/…），不需要手动命名。
+   - 你只需要在个人中心页面点击「修改头像」，从电脑中选择 jpg/png/gif/webp 等格式的图片并确认上传即可。
+
+
+二、需要你后续手动完成的事项
+
+1. 公告配图准备
+   - 根据上面的命名约定，准备两张合适的图片：
+     1）notice-cat-feeding-1.jpg：与校园猫咪科学喂食、守护相关。
+     2）notice-site-rules-1.jpg：与平台规则、文明上网相关。
+   - 将图片放入项目的静态资源目录（例如 src/main/resources/static/images/），或与现有 /images/** 配置相同的目录。
+
+2. 头像上传使用
+   - 启动项目并登录后，进入「个人中心」页面。
+   - 在头像区域点击「修改头像」按钮，选择本地图片并上传。
+   - 上传成功后，刷新页面即可看到新的头像。
+
+3. 数据库日期（可选）
+   - 若早期测试数据里存在 MySQL 的「零日期」0000-00-00，可能导致读取公告表时报错。
+   - 已在 application.yml 的数据源 URL 中增加 zeroDateTimeBehavior=CONVERT_TO_NULL，一般可自动兼容。
+   - 若你希望数据完全规范，可在 MySQL 中执行（示例）：
+       UPDATE notice SET created_at = NOW() WHERE created_at = '0000-00-00 00:00:00' OR created_at IS NULL;
+   （表名、条件请按你库中实际情况调整。）
+
+4. 后续扩展（可选）
+   - 如需为首页、猫咪档案等页面增加更多配图，可继续沿用类似命名方式：
+     例如：
+       /images/index-banner-1.jpg       首页轮播图
+       /images/cat-story-1.jpg         猫咪故事配图
+   - 将对应「图片用途 + 建议命名 + 存放路径」也记录在本文件中，方便后期维护与论文撰写说明。
+

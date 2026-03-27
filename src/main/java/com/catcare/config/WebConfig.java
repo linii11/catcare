@@ -32,9 +32,9 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new LoginInterceptor())
-                .addPathPatterns("/admin/**", "/profile")
+                .addPathPatterns("/admin/**")
                 .excludePathPatterns("/login", "/register", "/", "/index",
-                        "/cats/**", "/posts/**", "/adoptions/**", "/notices/**",
+                        "/cats/**", "/posts/**", "/adoptions/**", "/notices/**", "/profile",
                         "/css/**", "/js/**", "/images/**", "/error");
     }
 }

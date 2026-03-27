@@ -23,10 +23,9 @@ public class FileUploadUtil {
     private String uploadDir;
 
     /**
-     * 保存图片文件到 uploads/posts/ 下，返回如 /uploads/posts/xxx.jpg
-     * 仅接受图片后缀，否则返回 null
+     * 通用校验：检查文件是否为允许的图片类型，返回 [后缀]，否则返回 null
      */
-    public String savePostImage(MultipartFile file) {
+    private String validateAndGetExtension(MultipartFile file) {
         if (file == null || file.isEmpty()) return null;
         String originalName = file.getOriginalFilename();
         if (originalName == null || originalName.isEmpty()) return null;
@@ -36,6 +35,16 @@ public class FileUploadUtil {
             ext = originalName.substring(i + 1).toLowerCase();
         }
         if (ext == null || !ALLOWED_EXTENSIONS.contains(ext)) return null;
+        return ext;
+    }
+
+    /**
+     * 保存帖子配图到 uploads/posts/ 下，返回如 /uploads/posts/xxx.jpg
+     * 仅接受图片后缀，否则返回 null
+     */
+    public String savePostImage(MultipartFile file) {
+        String ext = validateAndGetExtension(file);
+        if (ext == null) return null;
         try {
             Path base = Paths.get(uploadDir).toAbsolutePath().normalize();
             Path postsDir = base.resolve("posts");
@@ -44,6 +53,44 @@ public class FileUploadUtil {
             Path target = postsDir.resolve(filename);
             file.transferTo(target.toFile());
             return "/uploads/posts/" + filename;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * 保存用户头像到 uploads/avatars/ 下，返回如 /uploads/avatars/xxx.jpg
+     */
+    /**
+     * 保存猫咪封面到 uploads/cats/ 下，返回如 /uploads/cats/xxx.jpg
+     */
+    public String saveCatCoverImage(MultipartFile file) {
+        String ext = validateAndGetExtension(file);
+        if (ext == null) return null;
+        try {
+            Path base = Paths.get(uploadDir).toAbsolutePath().normalize();
+            Path catsDir = base.resolve("cats");
+            Files.createDirectories(catsDir);
+            String filename = UUID.randomUUID().toString() + "." + ext;
+            Path target = catsDir.resolve(filename);
+            file.transferTo(target.toFile());
+            return "/uploads/cats/" + filename;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public String saveAvatarImage(MultipartFile file) {
+        String ext = validateAndGetExtension(file);
+        if (ext == null) return null;
+        try {
+            Path base = Paths.get(uploadDir).toAbsolutePath().normalize();
+            Path avatarsDir = base.resolve("avatars");
+            Files.createDirectories(avatarsDir);
+            String filename = UUID.randomUUID().toString() + "." + ext;
+            Path target = avatarsDir.resolve(filename);
+            file.transferTo(target.toFile());
+            return "/uploads/avatars/" + filename;
         } catch (Exception e) {
             return null;
         }

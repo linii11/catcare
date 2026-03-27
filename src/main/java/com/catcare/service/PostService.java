@@ -8,6 +8,7 @@ import com.catcare.entity.User;
 import com.catcare.repository.CommentRepository;
 import com.catcare.repository.PostLikeRepository;
 import com.catcare.repository.PostRepository;
+import com.catcare.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,12 +23,19 @@ public class PostService {
     private final PostRepository postRepository;
     private final CommentRepository commentRepository;
     private final PostLikeRepository postLikeRepository;
+    private final UserRepository userRepository;
 
     public PostService(PostRepository postRepository, CommentRepository commentRepository,
-                       PostLikeRepository postLikeRepository) {
+                       PostLikeRepository postLikeRepository, UserRepository userRepository) {
         this.postRepository = postRepository;
         this.commentRepository = commentRepository;
         this.postLikeRepository = postLikeRepository;
+        this.userRepository = userRepository;
+    }
+
+    public List<Post> findByUser(User user) {
+        if (user == null) return List.of();
+        return postRepository.findByUserIdOrderByCreatedAtDesc(user.getId());
     }
 
     public List<PostWithStats> findAllForList(Long currentUserId) {
@@ -58,8 +66,9 @@ public class PostService {
 
     @Transactional
     public Post createPost(User user, String content, String imageUrl) {
+        User managedUser = userRepository.findById(user.getId()).orElseThrow();
         Post post = new Post();
-        post.setUser(user);
+        post.setUser(managedUser);
         post.setContent(content != null ? content.trim() : "");
         post.setImageUrl(imageUrl);
         post.setCreatedAt(LocalDateTime.now());
@@ -69,15 +78,22 @@ public class PostService {
     @Transactional
     public Optional<Comment> addComment(Long postId, User user, String content) {
         if (content == null || content.trim().isEmpty()) return Optional.empty();
+        User managedUser = userRepository.findById(user.getId()).orElseThrow();
         return postRepository.findById(postId)
                 .map(post -> {
                     Comment c = new Comment();
                     c.setPost(post);
-                    c.setUser(user);
+                    c.setUser(managedUser);
                     c.setContent(content.trim());
                     c.setCreatedAt(LocalDateTime.now());
                     return commentRepository.save(c);
                 });
+    }
+
+    @Transactional
+    public void deletePostById(Long postId) {
+        postLikeRepository.deleteByPostId(postId);
+        postRepository.deleteById(postId);
     }
 
     @Transactional
@@ -89,9 +105,10 @@ public class PostService {
             postLikeRepository.deleteByPostIdAndUserId(postId, user.getId());
             return false;
         } else {
+            User managedUser = userRepository.findById(user.getId()).orElseThrow();
             PostLike like = new PostLike();
             like.setPost(postOpt.get());
-            like.setUser(user);
+            like.setUser(managedUser);
             like.setCreatedAt(LocalDateTime.now());
             postLikeRepository.save(like);
             return true;

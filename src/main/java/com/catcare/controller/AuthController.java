@@ -52,13 +52,14 @@ public class AuthController {
                         HttpSession session,
                         HttpServletResponse response,
                         RedirectAttributes redirectAttributes) {
-        Optional<User> user = authService.login(username, password);
-        if (user.isEmpty()) {
+        Optional<User> userOpt = authService.login(username, password);
+        if (userOpt.isEmpty()) {
             redirectAttributes.addFlashAttribute("error", "用户名或密码错误");
             redirectAttributes.addAttribute("from", from != null ? from : "");
             return "redirect:/login";
         }
-        session.setAttribute("user", user.get());
+        User user = userOpt.get();
+        session.setAttribute("user", user);
         Cookie cookie = new Cookie(REMEMBER_USERNAME_COOKIE, username.trim());
         cookie.setPath("/");
         if ("1".equals(remember) || "on".equals(remember) || "true".equals(remember)) {
@@ -71,6 +72,9 @@ public class AuthController {
         if (!path.isEmpty()) {
             if (!path.startsWith("/")) path = "/" + path;
             if (path.contains("//") || path.contains("%2f") || path.toLowerCase().startsWith("http")) path = "";
+        }
+        if (path.isEmpty() && user.isAdmin()) {
+            path = "/admin";
         }
         return !path.isEmpty() ? "redirect:" + path : "redirect:/";
     }

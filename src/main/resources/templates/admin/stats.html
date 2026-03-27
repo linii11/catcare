@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments/admin-head :: admin-head('数据统计')}"></head>
+<body class="d-flex">
+<aside th:replace="~{admin/fragments/admin-sidebar :: sidebar(${activeMenu})}"></aside>
+<main class="admin-main flex-grow-1">
+    <div class="admin-header">
+        <h4 class="mb-1">数据统计</h4>
+        <p class="text-muted small mb-0">核心业务数据汇总，便于论文与答辩演示。</p>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="lbl">猫咪档案总数</div>
+                <div class="num" th:text="${catCount}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="lbl">注册用户</div>
+                <div class="num" th:text="${userCount}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="lbl">云养动态</div>
+                <div class="num" th:text="${postCount}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="lbl">平台公告条数</div>
+                <div class="num" th:text="${noticeCount}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="lbl">领养申请 · 待审核</div>
+                <div class="num text-warning" th:text="${pendingAdoptionCount}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="lbl">领养申请 · 已通过</div>
+                <div class="num text-success" th:text="${approvedAdoptionCount}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="lbl">领养申请 · 已拒绝</div>
+                <div class="num text-secondary" th:text="${rejectedAdoptionCount}">0</div>
+            </div>
+        </div>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

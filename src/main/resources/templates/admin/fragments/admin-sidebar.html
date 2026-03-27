@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="sidebar(activeMenu)" class="admin-sidebar flex-shrink-0">
+    <div class="brand"><span>🐾</span> 管理员后台</div>
+    <nav class="nav flex-column py-2 flex-grow-1">
+        <a href="/admin" th:class="${activeMenu == 'dashboard'} ? 'nav-link active' : 'nav-link'">后台首页</a>
+        <a href="/admin/cats" th:class="${activeMenu == 'cats'} ? 'nav-link active' : 'nav-link'">猫咪管理</a>
+        <a href="/admin/adoptions" th:class="${activeMenu == 'adoptions'} ? 'nav-link active' : 'nav-link'">领养审核</a>
+        <a href="/admin/users" th:class="${activeMenu == 'users'} ? 'nav-link active' : 'nav-link'">用户管理</a>
+        <a href="/admin/posts" th:class="${activeMenu == 'posts'} ? 'nav-link active' : 'nav-link'">互动社区</a>
+        <a href="/admin/notices" th:class="${activeMenu == 'notices'} ? 'nav-link active' : 'nav-link'">公告管理</a>
+        <a href="/admin/stats" th:class="${activeMenu == 'stats'} ? 'nav-link active' : 'nav-link'">数据统计</a>
+    </nav>
+    <div class="px-3 py-3 border-top border-secondary border-opacity-25">
+        <a href="/" class="text-decoration-none small" style="color:#94a3b8;">← 返回前台</a>
+        <a href="/logout" class="d-block mt-2 text-decoration-none small" style="color:#94a3b8;">退出登录</a>
+    </div>
+</aside>
+</body>
+</html>

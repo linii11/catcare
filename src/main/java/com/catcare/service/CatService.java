@@ -2,8 +2,10 @@ package com.catcare.service;
 
 import com.catcare.dto.CategoryGroup;
 import com.catcare.entity.Cat;
+import com.catcare.repository.AdoptionRepository;
 import com.catcare.repository.CatRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -24,9 +26,11 @@ public class CatService {
             Map.entry("奶牛", "奶牛"), Map.entry("狸花", "狸花"));
 
     private final CatRepository catRepository;
+    private final AdoptionRepository adoptionRepository;
 
-    public CatService(CatRepository catRepository) {
+    public CatService(CatRepository catRepository, AdoptionRepository adoptionRepository) {
         this.catRepository = catRepository;
+        this.adoptionRepository = adoptionRepository;
     }
 
     public List<Cat> findAll() {
@@ -57,5 +61,16 @@ public class CatService {
 
     public List<String> getDistinctLocations() {
         return catRepository.findDistinctLocations();
+    }
+
+    @Transactional
+    public Cat save(Cat cat) {
+        return catRepository.save(cat);
+    }
+
+    @Transactional
+    public void deleteById(Long id) {
+        adoptionRepository.deleteByCatId(id);
+        catRepository.deleteById(id);
     }
 }

@@ -70,15 +70,18 @@
                 <li class="nav-item"><a class="nav-link active" href="/posts">云养互动</a></li>
                 <li class="nav-item"><a class="nav-link" href="/adoptions">领养中心</a></li>
                 <li class="nav-item"><a class="nav-link" href="/notices">公告信息</a></li>
-                <li class="nav-item"><a class="nav-link" href="/profile">个人中心</a></li>
+                <li class="nav-item" th:if="${currentUser != null and currentUser.admin}"><a class="nav-link" href="/admin">管理后台</a></li>
             </ul>
             <div class="d-flex align-items-center">
                 <th:block th:if="${currentUser != null}">
-                    <div class="nav-user-wrap">
-                        <span class="nav-user-avatar" th:text="${#strings.substring(currentUser.username, 0, 1)}">用</span>
-                        <span class="d-none d-md-inline text-muted small" th:text="${currentUser.username}">用户名</span>
-                        <a href="/logout" class="btn btn-outline-secondary btn-sm ms-2">退出登录</a>
-                    </div>
+                    <a href="/profile" class="text-decoration-none text-reset">
+                        <div class="nav-user-wrap">
+                            <span class="nav-user-avatar" th:if="${currentUser.avatarUrl == null}" th:text="${#strings.substring(currentUser.username, 0, 1)}">用</span>
+                            <img th:if="${currentUser.avatarUrl != null}" th:src="${currentUser.avatarUrl}" alt="头像" class="nav-user-avatar">
+                            <span class="d-none d-md-inline text-muted small" th:text="${currentUser.username}">用户名</span>
+                        </div>
+                    </a>
+                    <a href="/logout" class="btn btn-outline-secondary btn-sm ms-2">退出登录</a>
                 </th:block>
                 <th:block th:if="${currentUser == null}">
                     <a href="/login" class="btn btn-outline-primary btn-sm me-2">登录</a>

@@ -1,5 +1,6 @@
 package com.catcare.controller;
 
+import com.catcare.entity.AdoptionApplication;
 import com.catcare.entity.Cat;
 import com.catcare.entity.User;
 import com.catcare.service.AdoptionService;
@@ -26,8 +27,10 @@ public class AdoptionController {
     public String list(@ModelAttribute("currentUser") User currentUser, Model model) {
         List<Cat> cats = adoptionService.findCatsAvailableForAdoption();
         Set<Long> appliedCatIds = adoptionService.getAppliedCatIds(currentUser);
+        List<AdoptionApplication> myApplications = adoptionService.findMyApplications(currentUser);
         model.addAttribute("cats", cats);
         model.addAttribute("appliedCatIds", appliedCatIds);
+        model.addAttribute("myApplications", myApplications);
         return "adoptions";
     }
 
