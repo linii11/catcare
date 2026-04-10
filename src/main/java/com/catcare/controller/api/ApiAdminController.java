@@ -212,7 +212,7 @@ public class ApiAdminController {
             Map<String, Object> m = new HashMap<>();
             m.put("id", u.getId());
             m.put("username", u.getUsername());
-            m.put("role", u.getRole());
+            m.put("role", u.isAdmin() ? u.getRole() : "USER");
             m.put("admin", u.isAdmin());
             m.put("phone", u.getPhone());
             m.put("email", u.getEmail());
@@ -358,6 +358,17 @@ public class ApiAdminController {
         if (err.isPresent()) return ApiResponse.error(4048, err.get());
         adminAuditService.log(currentUser, "NOTICE_PIN", "noticeId=" + id + " pinned=" + pinned);
         return ok(pinned ? "已置顶" : "已取消置顶");
+    }
+
+    @DeleteMapping("/notices/{id}")
+    public ApiResponse<Map<String, Object>> deleteNotice(@PathVariable Long id,
+                                                           @ModelAttribute("currentUser") User currentUser) {
+        Optional<ApiResponse<Map<String, Object>>> deny = requireAdmin(currentUser);
+        if (deny.isPresent()) return deny.get();
+        Optional<String> err = noticeService.deleteById(id);
+        if (err.isPresent()) return ApiResponse.error(4048, err.get());
+        adminAuditService.log(currentUser, "DELETE_NOTICE", "noticeId=" + id);
+        return ok("已删除该公告");
     }
 
     private Map<String, Object> statsData() {

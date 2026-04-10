@@ -157,6 +157,7 @@ public class ApiPostController {
         data.put("imageUrl", item.getPost().getImageUrl());
         data.put("createdAt", item.getPost().getCreatedAt());
         data.put("username", item.getPost().getUser() != null ? item.getPost().getUser().getUsername() : "-");
+        data.put("avatarUrl", item.getPost().getUser() != null ? item.getPost().getUser().getAvatarUrl() : null);
         data.put("likeCount", item.getLikeCount());
         data.put("commentCount", item.getCommentCount());
         data.put("likedByCurrentUser", item.isLikedByCurrentUser());
