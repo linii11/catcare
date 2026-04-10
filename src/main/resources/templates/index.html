@@ -14,15 +14,39 @@
             background-size: cover; background-position: center; min-height: 220px;
             display: flex; align-items: center;
         }
-        .page-hero-overlay { position: absolute; inset: 0; background: rgba(15,23,42,0.5); }
-        .page-hero-content { position: relative; padding: 40px 48px; }
+        .page-hero-overlay { position: absolute; inset: 0; background: rgba(15,23,42,0.5); z-index: 2; }
+        .page-hero-content { position: relative; z-index: 3; padding: 40px 48px; }
         .page-hero-title { font-size: 32px; font-weight: 800; }
         .page-hero-sub { font-size: 14px; margin-top: 6px; opacity: 0.9; }
+
+        .home-hero-carousel {
+            position: relative; color: #fff; border-radius: 24px; overflow: hidden;
+            min-height: 220px; display: flex; align-items: center;
+        }
+        .home-hero-slides { position: absolute; inset: 0; }
+        .home-hero-slide {
+            position: absolute; inset: 0; background-size: cover; background-position: center;
+            opacity: 0; transition: opacity 0.65s ease-in-out; pointer-events: none;
+        }
+        .home-hero-slide.active { opacity: 1; z-index: 1; }
+        .home-hero-carousel .page-hero-overlay { z-index: 2; }
+        .home-hero-carousel .page-hero-content { z-index: 3; flex: 1; }
+        .hero-dots {
+            position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 4;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .hero-dot {
+            width: 8px; height: 8px; border-radius: 50%; border: none; padding: 0; cursor: pointer;
+            background: rgba(255,255,255,0.38); transition: transform 0.2s, background 0.2s;
+        }
+        .hero-dot:hover { background: rgba(255,255,255,0.65); }
+        .hero-dot.active { background: #fff; transform: scale(1.2); }
 
         .adopt-card {
             border-radius: 16px; overflow: hidden; box-shadow: 0 8px 24px rgba(15,23,42,0.08);
             border: none; background: #fff; transition: transform 0.2s, box-shadow 0.2s; height: 100%;
         }
+        .adopt-card.cat-card { cursor: pointer; }
         .adopt-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(15,23,42,0.12); }
         .adopt-card img { height: 200px; object-fit: cover; width: 100%; }
         .adopt-card .card-body { padding: 16px; }
@@ -38,6 +62,23 @@
         }
         .notice-item-title { font-size: 14px; color: #1e293b; font-weight: 600; }
         .notice-item-time { font-size: 12px; color: #64748b; }
+
+        .hot-posts-section { margin-top: 2.5rem; }
+        .hot-post-row {
+            display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; background: #fff;
+            border-radius: 14px; box-shadow: 0 4px 12px rgba(15,23,42,0.06); margin-bottom: 10px;
+            transition: box-shadow 0.2s;
+        }
+        .hot-post-row:hover { box-shadow: 0 8px 20px rgba(15,23,42,0.1); }
+        .hot-post-row a { flex: 1; min-width: 0; text-decoration: none; color: inherit; }
+        .hot-post-meta { font-size: 12px; color: #64748b; margin-bottom: 4px; }
+        .hot-post-excerpt { font-size: 14px; color: #334155; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .hot-post-stats { flex-shrink: 0; font-size: 12px; color: #94a3b8; white-space: nowrap; padding-top: 2px; }
+
+        .modal-detail .modal-detail-img { width: 100%; max-height: 280px; object-fit: cover; border-radius: 12px; }
+        .modal-detail .detail-row { display: flex; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+        .modal-detail .detail-label { flex: 0 0 100px; color: #64748b; font-size: 13px; }
+        .modal-detail .detail-value { flex: 1; font-weight: 500; }
 
         footer { font-size: 13px; color: #64748b; }
         .nav-user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; overflow: hidden; }
@@ -80,12 +121,24 @@
 </nav>
 
 <main class="container" style="padding-top: 90px; padding-bottom: 40px;">
-    <section class="page-hero mb-4" style="background-image: url(/images/home-hero.jpg);">
+    <section class="home-hero-carousel mb-4" id="homeHeroCarousel" aria-label="首页横幅轮播">
+        <div class="home-hero-slides" aria-hidden="true">
+            <div class="home-hero-slide active" style="background-image: url(/images/home-hero.jpg);"></div>
+            <div class="home-hero-slide" style="background-image: url(/images/home-hero2.jpg);"></div>
+            <div class="home-hero-slide" style="background-image: url(/images/home-hero3.jpg);"></div>
+            <div class="home-hero-slide" style="background-image: url(/images/home-hero4.jpg);"></div>
+        </div>
         <div class="page-hero-overlay"></div>
         <div class="page-hero-content">
             <p class="mb-1 page-hero-sub">HOME</p>
             <h1 class="page-hero-title">校园流浪猫云养护</h1>
-            <p class="page-hero-sub mb-0">系统介绍 · 最新猫咪 · 平台公告</p>
+            <p class="page-hero-sub mb-0"> 最新猫咪 · 平台公告 · 热门动态 </p>
+        </div>
+        <div class="hero-dots" role="tablist" aria-label="切换横幅图片">
+            <button type="button" class="hero-dot active" data-slide="0" aria-label="第 1 张" aria-selected="true"></button>
+            <button type="button" class="hero-dot" data-slide="1" aria-label="第 2 张" aria-selected="false"></button>
+            <button type="button" class="hero-dot" data-slide="2" aria-label="第 3 张" aria-selected="false"></button>
+            <button type="button" class="hero-dot" data-slide="3" aria-label="第 4 张" aria-selected="false"></button>
         </div>
     </section>
 
@@ -94,19 +147,29 @@
             <h5 class="fw-bold mb-3">最新猫咪</h5>
             <div class="row g-4">
                 <div class="col-sm-6 col-md-4" th:each="cat : ${hotCats}">
-                    <div class="card adopt-card">
-                        <a th:href="@{/cats/{id}(id=${cat.id})}" class="text-decoration-none text-body">
-                            <img th:src="${cat.coverImageUrl != null and !cat.coverImageUrl.isEmpty()} ? ${cat.coverImageUrl} : @{/images/cat-placeholder.jpg}"
-                                 alt="猫咪" onerror="this.src='/images/cat-placeholder.jpg'">
-                            <div class="card-body">
-                                <div class="cat-name-row">
-                                    <h5 class="card-title" th:text="${cat.name}">猫咪名</h5>
-                                    <span class="gender-icon female" th:if="${cat.gender == '母'}">母</span>
-                                    <span class="gender-icon male" th:if="${cat.gender == '公'}">公</span>
-                                </div>
-                                <p class="text-muted small mb-0" th:text="${cat.location != null ? '出没：' + cat.location : ''}">出没地点</p>
+                    <div class="card adopt-card cat-card"
+                         th:data-id="${cat.id}"
+                         th:data-name="${cat.name}"
+                         th:data-gender="${cat.gender}"
+                         th:data-age="${cat.age != null ? cat.age : ''}"
+                         th:data-coat-color="${cat.coatColor != null ? cat.coatColor : ''}"
+                         th:data-personality="${cat.personality != null ? cat.personality : ''}"
+                         th:data-location="${cat.location != null ? cat.location : ''}"
+                         th:data-health="${cat.healthStatus != null ? cat.healthStatus : ''}"
+                         th:data-neutered="${cat.neutered != null ? cat.neutered : ''}"
+                         th:data-adoption-status="${cat.adoptionStatus != null ? cat.adoptionStatus : '待领养'}"
+                         th:data-adoption-time="${cat.adoptionTime != null ? #temporals.format(cat.adoptionTime, 'yyyy-MM-dd') : ''}"
+                         th:data-cover-url="${cat.coverImageUrl != null ? cat.coverImageUrl : '/images/cat-placeholder.jpg'}">
+                        <img th:src="${cat.coverImageUrl != null and !cat.coverImageUrl.isEmpty()} ? ${cat.coverImageUrl} : @{/images/cat-placeholder.jpg}"
+                             alt="猫咪" onerror="this.src='/images/cat-placeholder.jpg'">
+                        <div class="card-body">
+                            <div class="cat-name-row">
+                                <h5 class="card-title" th:text="${cat.name}">猫咪名</h5>
+                                <span class="gender-icon female" th:if="${cat.gender == '母'}">母</span>
+                                <span class="gender-icon male" th:if="${cat.gender == '公'}">公</span>
                             </div>
-                        </a>
+                            <p class="text-muted small mb-0" th:text="${cat.location != null ? '出没：' + cat.location : ''}">出没地点</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -131,7 +194,57 @@
             </div>
         </div>
     </div>
+
+    <section class="hot-posts-section">
+        <h5 class="fw-bold mb-1">热门动态</h5>
+        <p class="text-muted small mb-3"> 看看大家最近在聊什么</p>
+        <div th:if="${#lists.isEmpty(hotPosts)}" class="text-muted small py-3">
+            暂无动态，欢迎到「云养互动」发布第一条分享。
+        </div>
+        <div class="hot-post-row" th:each="hp : ${hotPosts}">
+            <a th:href="@{/posts/{id}(id=${hp.post.id})}">
+                <div class="hot-post-meta">
+                    <span class="fw-semibold text-dark" th:text="${hp.post.user.username}">用户</span>
+                    <span class="mx-1">·</span>
+                    <span th:text="${#temporals.format(hp.post.createdAt, 'yyyy-MM-dd HH:mm')}">时间</span>
+                </div>
+                <div class="hot-post-excerpt" th:text="${hp.post.content}">内容摘要</div>
+            </a>
+            <div class="hot-post-stats">
+                <span th:text="'❤ ' + ${hp.likeCount}">0</span>
+                <span class="ms-2" th:text="'💬 ' + ${hp.commentCount}">0</span>
+            </div>
+        </div>
+        <div class="mt-3 text-end">
+            <a href="/posts" class="small text-decoration-none">进入云养互动 →</a>
+        </div>
+    </section>
 </main>
+
+<!-- 猫咪详情弹窗（与猫咪档案页一致） -->
+<div class="modal fade" id="catDetailModal" tabindex="-1" aria-labelledby="catDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="catDetailModalLabel">猫咪档案详情</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body modal-detail">
+                <img id="detailImg" class="modal-detail-img mb-3" src="/images/cat-placeholder.jpg" alt="">
+                <div id="detailName" class="h5 mb-3"></div>
+                <div class="detail-row"><span class="detail-label">性别</span><span class="detail-value" id="detailGender">-</span></div>
+                <div class="detail-row"><span class="detail-label">年龄</span><span class="detail-value" id="detailAge">-</span></div>
+                <div class="detail-row"><span class="detail-label">毛色</span><span class="detail-value" id="detailCoatColor">-</span></div>
+                <div class="detail-row"><span class="detail-label">性格</span><span class="detail-value" id="detailPersonality">-</span></div>
+                <div class="detail-row"><span class="detail-label">出没地点</span><span class="detail-value" id="detailLocation">-</span></div>
+                <div class="detail-row"><span class="detail-label">健康状况</span><span class="detail-value" id="detailHealth">-</span></div>
+                <div class="detail-row"><span class="detail-label">绝育情况</span><span class="detail-value" id="detailNeutered">-</span></div>
+                <div class="detail-row"><span class="detail-label">领养状态</span><span class="detail-value" id="detailAdoptionStatus">-</span></div>
+                <div class="detail-row detail-row-adoption-time" style="display:none;"><span class="detail-label">领养时间</span><span class="detail-value" id="detailAdoptionTime">-</span></div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <footer class="py-3 border-top bg-white">
     <div class="container d-flex justify-content-between">
@@ -140,5 +253,73 @@
     </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function(){
+    var root = document.getElementById('homeHeroCarousel');
+    if (root) {
+        var slides = root.querySelectorAll('.home-hero-slide');
+        var dots = root.querySelectorAll('.hero-dot');
+        var idx = 0;
+        var timer;
+        function go(i) {
+            idx = (i + slides.length) % slides.length;
+            slides.forEach(function(s, j){ s.classList.toggle('active', j === idx); });
+            dots.forEach(function(d, j){
+                var on = j === idx;
+                d.classList.toggle('active', on);
+                d.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+        }
+        function next() { go(idx + 1); }
+        function resetAuto() {
+            clearInterval(timer);
+            timer = setInterval(next, 5500);
+        }
+        dots.forEach(function(dot){
+            dot.addEventListener('click', function(){
+                go(parseInt(dot.getAttribute('data-slide'), 10) || 0);
+                resetAuto();
+            });
+        });
+        resetAuto();
+        document.addEventListener('visibilitychange', function(){
+            if (document.hidden) clearInterval(timer);
+            else resetAuto();
+        });
+    }
+
+    var modalEl = document.getElementById('catDetailModal');
+    if (!modalEl || typeof bootstrap === 'undefined') return;
+    var modal = new bootstrap.Modal(modalEl);
+    var detailImg = document.getElementById('detailImg');
+    var detailName = document.getElementById('detailName');
+    function showDetail(card) {
+        var d = card.dataset;
+        detailImg.src = d.coverUrl || '/images/cat-placeholder.jpg';
+        detailName.textContent = d.name || '-';
+        document.getElementById('detailGender').textContent = d.gender || '-';
+        document.getElementById('detailAge').textContent = d.age || '-';
+        document.getElementById('detailCoatColor').textContent = d.coatColor || '-';
+        document.getElementById('detailPersonality').textContent = d.personality || '-';
+        document.getElementById('detailLocation').textContent = d.location || '-';
+        document.getElementById('detailHealth').textContent = d.health || '-';
+        document.getElementById('detailNeutered').textContent = d.neutered || '-';
+        document.getElementById('detailAdoptionStatus').textContent = d.adoptionStatus || '待领养';
+        var adoptionTimeRow = document.querySelector('#catDetailModal .detail-row-adoption-time');
+        var adoptionTimeVal = document.getElementById('detailAdoptionTime');
+        if (d.adoptionStatus === '已领养' && d.adoptionTime) {
+            adoptionTimeRow.style.display = 'flex';
+            adoptionTimeVal.textContent = d.adoptionTime;
+        } else {
+            adoptionTimeRow.style.display = 'none';
+            adoptionTimeVal.textContent = '-';
+        }
+        modal.show();
+    }
+    document.querySelectorAll('.adopt-card.cat-card').forEach(function(card){
+        card.addEventListener('click', function(){ showDetail(card); });
+    });
+})();
+</script>
 </body>
 </html>

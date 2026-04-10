@@ -28,3 +28,18 @@ Thumbs.db
 *.swp
 *.bak
 
+# 论文、答辩与过程文档（仅本地保留，不提交远程）
+*.docx
+~$*.docx
+答辩*.md
+论文图表/
+generate_thesis_rewrite.py
+开题报告提取.txt
+论文规范提取.txt
+AI协作*.md
+联调记录.md
+改造任务总览.md
+前后端分离*.md
+分离式部署说明.md
+前端资源与待办说明.txt
+

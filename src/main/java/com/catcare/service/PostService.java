@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,6 +49,20 @@ public class PostService {
             result.add(new PostWithStats(p, likeCount, commentCount, liked));
         }
         return result;
+    }
+
+    /**
+     * 首页「热门动态」：按点赞数优先，其次按发布时间。
+     */
+    public List<PostWithStats> findHotPostsForHome(int limit, Long currentUserId) {
+        List<PostWithStats> list = new ArrayList<>(findAllForList(currentUserId));
+        list.sort(Comparator
+                .comparingLong(PostWithStats::getLikeCount).reversed()
+                .thenComparing(p -> p.getPost().getCreatedAt(), Comparator.nullsLast(Comparator.naturalOrder())).reversed());
+        if (list.size() <= limit) {
+            return list;
+        }
+        return new ArrayList<>(list.subList(0, limit));
     }
 
     public Optional<PostWithStats> findByIdForDetail(Long postId, Long currentUserId) {

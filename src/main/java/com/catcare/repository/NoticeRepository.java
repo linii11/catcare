@@ -10,5 +10,8 @@ public interface NoticeRepository extends JpaRepository<Notice, Long> {
     List<Notice> findTop5ByOrderByCreatedAtDesc();
 
     List<Notice> findAllByOrderByCreatedAtDesc();
+
+    /** 置顶但发布时间为空（含历史脏数据）的公告，用于自动取消置顶 */
+    List<Notice> findByPinnedIsTrueAndCreatedAtIsNull();
 }
 

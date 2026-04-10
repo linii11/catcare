@@ -21,6 +21,13 @@ public class Notice {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    /** 公告 / 科普 */
+    @Column(name = "notice_type", length = 20)
+    private String noticeType;
+
+    @Column(name = "pinned")
+    private Boolean pinned;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getTitle() { return title; }
@@ -29,5 +36,9 @@ public class Notice {
     public void setContent(String content) { this.content = content; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public String getNoticeType() { return noticeType != null && !noticeType.isEmpty() ? noticeType : "公告"; }
+    public void setNoticeType(String noticeType) { this.noticeType = noticeType; }
+    public boolean isPinned() { return Boolean.TRUE.equals(pinned); }
+    public void setPinned(boolean pinned) { this.pinned = pinned; }
 }
 

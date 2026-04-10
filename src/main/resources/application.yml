@@ -21,3 +21,8 @@ server:
 # 发帖图片等上传目录（相对项目根目录），可通过 /uploads 访问
 file:
   upload-dir: ./uploads
+
+app:
+  # 前后端分离模式：true 时冻结旧模板路由并跳转前端地址
+  separated-mode: true
+  frontend-url: http://127.0.0.1:5173
