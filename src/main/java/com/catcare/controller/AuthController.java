@@ -2,7 +2,10 @@ package com.catcare.controller;
 
 import com.catcare.entity.User;
 import com.catcare.service.AuthService;
+import com.catcare.service.LoginLogService;
+import com.catcare.utils.HttpRequestClientIp;
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -21,9 +24,11 @@ public class AuthController {
     private static final int REMEMBER_DAYS = 7;
 
     private final AuthService authService;
+    private final LoginLogService loginLogService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, LoginLogService loginLogService) {
         this.authService = authService;
+        this.loginLogService = loginLogService;
     }
 
     @GetMapping("/login")
@@ -50,15 +55,19 @@ public class AuthController {
                         @RequestParam(required = false) String from,
                         @RequestParam(required = false) String remember,
                         HttpSession session,
+                        HttpServletRequest request,
                         HttpServletResponse response,
                         RedirectAttributes redirectAttributes) {
+        String ip = HttpRequestClientIp.resolve(request);
         Optional<User> userOpt = authService.login(username, password);
         if (userOpt.isEmpty()) {
+            loginLogService.record(null, username, false, ip);
             redirectAttributes.addFlashAttribute("error", "用户名或密码错误");
             redirectAttributes.addAttribute("from", from != null ? from : "");
             return "redirect:/login";
         }
         User user = userOpt.get();
+        loginLogService.record(user.getId(), user.getUsername(), true, ip);
         session.setAttribute("user", user);
         Cookie cookie = new Cookie(REMEMBER_USERNAME_COOKIE, username.trim());
         cookie.setPath("/");

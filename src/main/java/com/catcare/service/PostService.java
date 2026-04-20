@@ -52,13 +52,16 @@ public class PostService {
     }
 
     /**
-     * 首页「热门动态」：按点赞数优先，其次按发布时间。
+     * 首页「热门动态」：按点赞数优先（多在前），点赞相同则按发布时间（新在前）。
+     * 注意：不能把 .reversed() 写在整条链最后，否则会连点赞顺序一起反转。
      */
     public List<PostWithStats> findHotPostsForHome(int limit, Long currentUserId) {
         List<PostWithStats> list = new ArrayList<>(findAllForList(currentUserId));
-        list.sort(Comparator
-                .comparingLong(PostWithStats::getLikeCount).reversed()
-                .thenComparing(p -> p.getPost().getCreatedAt(), Comparator.nullsLast(Comparator.naturalOrder())).reversed());
+        Comparator<PostWithStats> byCreatedDesc = Comparator.comparing(
+                (PostWithStats p) -> p.getPost().getCreatedAt(),
+                Comparator.nullsLast(Comparator.naturalOrder())).reversed();
+        list.sort(Comparator.comparingLong(PostWithStats::getLikeCount).reversed()
+                .thenComparing(byCreatedDesc));
         if (list.size() <= limit) {
             return list;
         }

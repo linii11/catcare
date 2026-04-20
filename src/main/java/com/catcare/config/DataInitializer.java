@@ -1,12 +1,15 @@
 package com.catcare.config;
 
+import com.catcare.entity.SystemConfig;
 import com.catcare.entity.User;
+import com.catcare.repository.SystemConfigRepository;
 import com.catcare.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 /**
@@ -24,6 +27,20 @@ public class DataInitializer {
         return args -> {
             ensureAdmin(userRepository, passwordEncoder, "admin");
             ensureAdmin(userRepository, passwordEncoder, "ADMIN");
+        };
+    }
+
+    @Bean
+    public CommandLineRunner initSystemConfig(SystemConfigRepository systemConfigRepository) {
+        return args -> {
+            if (systemConfigRepository.findByConfigKey("platform.name").isEmpty()) {
+                SystemConfig c = new SystemConfig();
+                c.setConfigKey("platform.name");
+                c.setConfigValue("校园流浪猫云养护平台");
+                c.setRemark("前台展示用平台名称，可在库中修改");
+                c.setUpdatedAt(LocalDateTime.now());
+                systemConfigRepository.save(c);
+            }
         };
     }
 

@@ -5,6 +5,9 @@ import com.catcare.entity.User;
 import com.catcare.repository.UserRepository;
 import com.catcare.security.JwtService;
 import com.catcare.service.AuthService;
+import com.catcare.service.LoginLogService;
+import com.catcare.utils.HttpRequestClientIp;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,22 +22,30 @@ public class ApiAuthController {
     private final AuthService authService;
     private final UserRepository userRepository;
     private final JwtService jwtService;
+    private final LoginLogService loginLogService;
 
-    public ApiAuthController(AuthService authService, UserRepository userRepository, JwtService jwtService) {
+    public ApiAuthController(AuthService authService, UserRepository userRepository, JwtService jwtService,
+                             LoginLogService loginLogService) {
         this.authService = authService;
         this.userRepository = userRepository;
         this.jwtService = jwtService;
+        this.loginLogService = loginLogService;
     }
 
     @PostMapping("/login")
-    public ApiResponse<Map<String, Object>> login(@RequestBody Map<String, String> body, HttpSession session) {
+    public ApiResponse<Map<String, Object>> login(@RequestBody Map<String, String> body, HttpSession session,
+                                                  HttpServletRequest request) {
         String username = body.get("username");
         String password = body.get("password");
+        String attempt = username != null ? username.trim() : "";
+        String ip = HttpRequestClientIp.resolve(request);
         Optional<User> userOpt = authService.login(username, password);
         if (userOpt.isEmpty()) {
+            loginLogService.record(null, attempt.isEmpty() ? "-" : attempt, false, ip);
             return ApiResponse.error(4001, "用户名或密码错误");
         }
         User user = userOpt.get();
+        loginLogService.record(user.getId(), user.getUsername(), true, ip);
         session.setAttribute("user", user);
         return ApiResponse.success(authPayload(user));
     }
