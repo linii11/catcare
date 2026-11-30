@@ -27,19 +27,40 @@ Thumbs.db
 *.tmp
 *.swp
 *.bak
+*.zip
+__pycache__/
 
 # 论文、答辩与过程文档（仅本地保留，不提交远程）
 *.docx
 ~$*.docx
+*.pptx
+*.pdf
 答辩*.md
+答辩*.txt
 论文图表/
-generate_thesis_rewrite.py
+thesis_assets_cn/
+1.1功能规划
+1.2页面示意图
+IMG_*.jpg
+注意
 开题报告提取.txt
 论文规范提取.txt
+前端资源与待办说明.txt
 AI协作*.md
 联调记录.md
 改造任务总览.md
 前后端分离*.md
 分离式部署说明.md
-前端资源与待办说明.txt
+数据库表设计.md
+系统功能模块设计.md
+系统用例分析与用例图.md
+附录B_*.txt
 
+# 本地脚本与辅助工具
+*.py
+install-all-dependencies.bat
+install-all-dependencies.ps1
+_111_unzip/
+_gen_unzip/
+_tpl_unzip/
+新建文件夹/
